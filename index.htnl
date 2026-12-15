@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мой холодильник</title>
+<style>
+  :root{
+    --bg:#f4f1ea;
+    --card:#ffffff;
+    --ink:#1a1a1a;
+    --muted:#8a857c;
+    --accent:#ff5c39;
+    --green:#2f9e5e;
+    --line:#e6e1d8;
+    --radius:18px;
+    --shadow:0 8px 24px rgba(26,26,26,.07);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:80px;
+  }
+  header{
+    padding:28px 24px 18px;
+    max-width:900px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  h1{
+    margin:0;
+    font-size:28px;
+    font-weight:800;
+    letter-spacing:-.5px;
+  }
+  .sub{
+    font-size:13px;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  main{
+    max-width:900px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* поиск и добавление */
+  .controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  input, button{
+    font-family:inherit;
+    font-size:15px;
+    border:none;
+    outline:none;
+  }
+  input[type="text"]{
+    flex:1;
+    min-width:180px;
+    padding:14px 16px;
+    border-radius:var(--radius);
+    background:var(--card);
+    box-shadow:var(--shadow);
+    color:var(--ink);
+  }
+  input[type="text"]::placeholder{color:var(--muted);}
+  button{
+    padding:14px 20px;
+    border-radius:var(--radius);
+    background:var(--ink);
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+    transition:.15s;
+  }
+  button:hover{background:var(--accent);}
+  button.ghost{
+    background:var(--card);
+    color:var(--ink);
+    box-shadow:var(--shadow);
+  }
+  button.ghost:hover{background:#efeae0;}
+
+  /* фильтры */
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .tab{
+    padding:9px 16px;
+    border-radius:999px;
+    background:var(--card);
+    color:var(--muted);
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:var(--shadow);
+    transition:.15s;
+    border:none;
+  }
+  .tab.active{
+    background:var(--ink);
+    color:#fff;
+  }
+
+  /* список продуктов */
+  .list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .item{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 18px;
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    transition:.15s;
+  }
+  .item.out{opacity:.55;}
+  .check{
+    width:26px;height:26px;
+    border-radius:50%;
+    border:2px solid var(--line);
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    transition:.15s;
+    background:#fff;
+  }
+  .check.on{
+    background:var(--green);
+    border-color:var(--green);
+  }
+  .check.on::after{
+    content:"✓";
+    color:#fff;
+    font-size:15px;
+    font-weight:900;
+  }
+  .name{
+    flex:1;
+    font-weight:600;
+    font-size:15px;
+    word-break:break-word;
+  }
+  .item.out .name{text-decoration:line-through;}
+  .cat{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .del{
+    background:none;
+    color:var(--muted);
+    padding:6px 10px;
+    font-size:18px;
+    border-radius:10px;
+    box-shadow:none;
+  }
+  .del:hover{background:#ffe6e0;color:var(--accent);}
+
+  .empty{
+    text-align:center;
+    padding:50px 20px;
+    color:var(--muted);
+    font-size:14px;
+  }
+
+  /* статистика */
+  .stats{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .stat{
+    flex:1;
+    min-width:110px;
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:14px 16px;
+  }
+  .stat b{
+    display:block;
+    font-size:24px;
+    font-weight:800;
+    letter-spacing:-.5px;
+  }
+  .stat span{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .stat.have b{color:var(--green);}
+  .stat.need b{color:var(--accent);}
+
+  footer{
+    text-align:center;
+    padding:24px;
+    font-size:12px;
+    color:var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Мой холодильник</h1>
+    <div class="sub">Список продуктов · есть дома или нужно купить</div>
+  </div>
+  <button class="ghost" onclick="clearOut()">Очистить «нет дома»</button>
+</header>
+
+<main>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <input type="text" id="nameInput" placeholder="Название продукта (например, молоко)" onkeydown="if(event.key==='Enter')addItem()">
+    <select id="catSelect" style="padding:14px 16px;border-radius:18px;border:none;background:#fff;box-shadow:var(--shadow);font-size:15px;color:var(--ink);outline:none;font-family:inherit;">
+      <option value="Другое">Другое</option>
+      <option value="Молочное">Молочное</option>
+      <option value="Мясо и рыба">Мясо и рыба</option>
+      <option value="Овощи и фрукты">Овощи и фрукты</option>
+      <option value="Крупы и макароны">Крупы и макароны</option>
+      <option value="Хлеб и выпечка">Хлеб и выпечка</option>
+      <option value="Напитки">Напитки</option>
+      <option value="Сладости">Сладости</option>
+      <option value="Бытовое">Бытовое</option>
+    </select>
+    <button onclick="addItem()">Добавить</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setFilter('all', this)">Все</button>
+    <button class="tab" onclick="setFilter('have', this)">Есть дома</button>
+    <button class="tab" onclick="setFilter('need', this)">Нет дома</button>
+  </div>
+
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty" style="display:none;">Список пуст — добавьте первый продукт</div>
+
+</main>
+
+<footer>Данные сохраняются в этом браузере</footer>
+
+<script>
+const KEY = 'fridge_items_v1';
+let items = load();
+let filter = 'all';
+
+function load(){
+  try{ return JSON.parse(localStorage.getItem(KEY)) ?? []; }
+  catch(e){ return []; }
+}
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(items));
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function addItem(){
+  const inp = document.getElementById('nameInput');
+  const name = inp.value.trim();
+  if(!name){ inp.focus(); return; }
+  const cat = document.getElementById('catSelect').value;
+  items.unshift({ id: Date.now(), name, cat, have: false });
+  inp.value = '';
+  save();
+  render();
+  inp.focus();
+}
+
+function toggle(id){
+  const it = items.find(x => x.id === id);
+  if(!it) return;
+  it.have = !it.have;
+  save();
+  render();
+}
+
+function del(id){
+  items = items.filter(x => x.id !== id);
+  save();
+  render();
+}
+
+function clearOut(){
+  const out = items.filter(x => !x.have);
+  if(out.length === 0){ alert('Нет продуктов, которых нет дома'); return; }
+  if(!confirm('Удалить все продукты, которых нет дома (' + out.length + ')?')) return;
+  items = items.filter(x => x.have);
+  save();
+  render();
+}
+
+function setFilter(f, btn){
+  filter = f;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function render(){
+  const list = document.getElementById('list');
+  const empty = document.getElementById('empty');
+  list.innerHTML = '';
+
+  let shown = items;
+  if(filter === 'have') shown = items.filter(x => x.have);
+  if(filter === 'need') shown = items.filter(x => !x.have);
+
+  if(shown.length === 0){
+    empty.style.display = 'block';
+    empty.textContent = items.length === 0
+      ? 'Список пуст — добавьте первый продукт'
+      : 'В этой категории ничего нет';
+  } else {
+    empty.style.display = 'none';
+  }
+
+  shown.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'item' + (it.have ? '' : ' out');
+    row.innerHTML = `
+      <div class="check ${it.have ? 'on' : ''}" onclick="toggle(${it.id})" title="Отметить"></div>
+      <div style="flex:1;min-width:0;">
+        <div class="name">${esc(it.name)}</div>
+        <div class="cat">${esc(it.cat)}</div>
+      </div>
+      <button class="del" onclick="del(${it.id})" title="Удалить">✕</button>
+    `;
+    list.appendChild(row);
+  });
+
+  const have = items.filter(x => x.have).length;
+  const need = items.filter(x => !x.have).length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat have"><b>${have}</b><span>есть дома</span></div>
+    <div class="stat need"><b>${need}</b><span>нужно купить</span></div>
+    <div class="stat"><b>${items.length}</b><span>всего</span></div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
